@@ -29,6 +29,8 @@ int main () {
 
     if (x_index >= 0) {
         node_t* diff_root = diff (tree.root, x_index);
+        diff_root = optimize (diff_root);
+
         tree_t diff_tree = NEW_TREE (diff_root);
 
         diff_tree.var_count = tree.var_count;

@@ -97,6 +97,13 @@ node_t* diff          (const node_t* node, int var_index);
 int op_precedence     (op_t op);
 void tex_node         (const node_t* node, FILE* out, const tree_t* tree, int parent_prec, int is_right);
 void dump_tex         (const tree_t* tree, const char* filename);
+void optimize_const   (node_t* node, int* n);
+void optimize_1       (node_t* node, int* n);
+node_t* optimize_2    (node_t* node, int* n);
+node_t* optimize_3    (node_t* node, int* n);
+node_t* optimize_4    (node_t* node, int* n);
+node_t* optimize_5    (node_t* node, int* n);
+node_t* optimize      (node_t* node);
 
 //--DSL--
 #define DL(n) diff_rec (n->positive, var_index)
@@ -108,7 +115,20 @@ void dump_tex         (const tree_t* tree, const char* filename);
 #define MUL(a, b) make_op (OP_MUL, a, b)
 #define DIV(a, b) make_op (OP_DIV, a, b)
 #define POW(a, b) make_op (OP_POW, a, b)
-#define N(x)      make_number (x)
+#define N(x) make_number (x)
+
+#define NT  node->type
+#define NV  node->value
+#define NP  node->positive
+#define NN  node->negative
+#define NPT node->positive->type
+#define NNT node->negative->type
+#define NPP node->positive->positive
+#define NNP node->negative->positive
+#define NPN node->positive->negative
+#define NNN node->negative->negative
+#define NNV node->negative->value
+#define NPV node->positive->value
 
 #define NEW_TREE(new_root) {.root = new_root, .size_of_tree = tree_size (new_root)}
 
