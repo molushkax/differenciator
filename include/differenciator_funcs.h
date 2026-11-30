@@ -21,7 +21,8 @@ enum node_type_t {
     NODE_OPERATION
 };
 
-enum op_t { OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW }; //TODO можно инициализировать одинарные кавычки и через %c выводить в графическом дампе
+enum op_t { OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW,
+            OP_SIN, OP_COS, OP_TAN, OP_CTAN, OP_LN, OP_LOG, OP_LG }; //TODO гиперболические и арк что-То тож в идеале
 
 struct node_t {
     node_type_t type;
@@ -45,12 +46,19 @@ struct define_op {
     op_t       op;
 };
 
-const struct define_op ops[] { //TODO oops
+const struct define_op ops[] = { //TODO oops
     {"+", OP_ADD },
     {"-", OP_SUB },
     {"*", OP_MUL },
     {"/", OP_DIV },
-    {"^", OP_POW } //TODO корень синус косинус и тд трига
+    {"^", OP_POW },
+    {"sin", OP_SIN},
+    {"cos", OP_COS},
+    {"tg",  OP_TAN},
+    {"ctg", OP_CTAN},
+    {"ln",  OP_LN},
+    {"log", OP_LOG},
+    {"lg",  OP_LG}
 };
 
 struct tree_t {
@@ -90,13 +98,15 @@ void dump_tree                (const tree_t* tree, const char* filename);
 node_t* make_number   (double x);
 node_t* make_variable (int var_index);
 node_t* make_op       (op_t op, node_t* left, node_t* right);
+node_t* make_unary    (op_t op, node_t* arg);
 node_t* copy_node     (const node_t* node);
 void    tree_free     (node_t* node);
-node_t* diff_rec      (const node_t* node, int var_index);
 node_t* diff          (const node_t* node, int var_index);
 int op_precedence     (op_t op);
 void tex_node         (const node_t* node, FILE* out, const tree_t* tree, int parent_prec, int is_right);
 void dump_tex         (const tree_t* tree, const char* filename);
+const char* unary_tex_name (op_t op);
+int op_arity          (op_t op); //чтоб понять бинарная или унарная
 void optimize_const   (node_t* node, int* n);
 void optimize_1       (node_t* node, int* n);
 node_t* optimize_2    (node_t* node, int* n);
@@ -106,8 +116,8 @@ node_t* optimize_5    (node_t* node, int* n);
 node_t* optimize      (node_t* node);
 
 //--DSL--
-#define DL(n) diff_rec (n->positive, var_index)
-#define DR(n) diff_rec (n->negative, var_index)
+#define DL(n) diff (n->positive, var_index)
+#define DR(n) diff (n->negative, var_index)
 #define CL(n) copy_node (n->positive)
 #define CR(n) copy_node (n->negative)
 #define ADD(a, b) make_op (OP_ADD, a, b)
@@ -116,6 +126,13 @@ node_t* optimize      (node_t* node);
 #define DIV(a, b) make_op (OP_DIV, a, b)
 #define POW(a, b) make_op (OP_POW, a, b)
 #define N(x) make_number (x)
+#define SIN(x)  make_unary (OP_SIN, x)
+#define COS(x)  make_unary (OP_COS, x)
+#define TAN(x)  make_unary (OP_TAN, x)
+#define CTAN(x) make_unary (OP_CTAN, x)
+#define LN(x)   make_unary (OP_LN, x)
+#define LG(x)   make_unary (OP_LG, x)
+#define LOG(b, a)  make_op (OP_LOG, b, a)
 
 #define NT  node->type
 #define NV  node->value

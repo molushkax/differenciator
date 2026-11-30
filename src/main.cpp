@@ -27,14 +27,17 @@ int main () {
         }
     }
 
+    printf ("hello, my stupid programmer 1\n");
+
     if (x_index >= 0) {
         node_t* diff_root = diff (tree.root, x_index);
+        printf ("hello, my stupid programmer 2\n");
         diff_root = optimize (diff_root);
 
         tree_t diff_tree = NEW_TREE (diff_root);
 
-        diff_tree.var_count = tree.var_count;
         memcpy (diff_tree.variables, tree.variables, sizeof (tree.variables));
+        dump_tree (&diff_tree, "data/diff_tree.dot");
 
         TREE_ASSERT (&diff_tree);
 
