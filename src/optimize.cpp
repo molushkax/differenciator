@@ -1,6 +1,5 @@
 #include "../include/structs_dsl.h"
 #include "../include/bin_tree.h"
-#include "../include/read.h"
 #include "../include/diff.h"
 #include "../include/optimize.h"
 
@@ -168,7 +167,7 @@ node_t* optimize (node_t* diff_root) {
         diff_root = optimize_3 (diff_root, &n);
         diff_root = optimize_4 (diff_root, &n);
         diff_root = optimize_5 (diff_root, &n);
-        printf ("hello\n");
+        printf ("hello %d\n", n);
     }
 
     return diff_root;

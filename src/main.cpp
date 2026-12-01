@@ -11,6 +11,7 @@ int main () {
     if (in != NULL) {
         tree.root = read_data_from_file (in, &tree);
         tree.size_of_tree = tree_size (tree.root);
+        dump_tree (&tree, "data/differenciator.dot");
         TREE_ASSERT (&tree);
         fclose (in);
     }
@@ -35,7 +36,6 @@ int main () {
         tree_t diff_tree_2 = NEW_TREE (diff_root_2);
 
         memcpy (diff_tree.variables, tree.variables, sizeof (tree.variables));
-        dump_tree (&diff_tree, "data/diff_tree.dot");
 
         TREE_ASSERT (&diff_tree);
 

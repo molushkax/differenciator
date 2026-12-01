@@ -1,6 +1,5 @@
 #include "../include/structs_dsl.h"
 #include "../include/bin_tree.h"
-#include "../include/read.h"
 #include "../include/diff.h"
 #include "../include/optimize.h"
 
@@ -22,8 +21,8 @@ node_t* diff (const node_t* node, int var_index) {
                                               MUL (CL (node), DR (node))),
                                          MUL (CR (node), CR (node)));
                 case OP_POW: return MUL (POW (CL (node), CR (node)),
-                                              ADD (MUL (DR (node), LN (CL (node))),
-                                                   MUL (CR (node), DIV (DL (node), CL (node)))));
+                                         ADD (MUL (DR (node), LN (CL (node))),
+                                              MUL (CR (node), DIV (DL (node), CL (node)))));
                 case OP_SIN:  return MUL (COS (CL (node)), DL (node));
                 case OP_COS:  return MUL (MUL (N (-1), SIN (CL (node))), DL (node));
                 case OP_TAN:  return DIV (DL (node), POW (COS (CL (node)), N (2)));
@@ -37,7 +36,7 @@ node_t* diff (const node_t* node, int var_index) {
                                             DIV (DL (node),
                                                  POW (SUB (N (1), POW (CL (node), N(2))), N(0.5))));
                 case OP_ARCTG:  return DIV (DL (node),
-                                            ADD (N (1), POW (CL (node), N (2)))); //TODO упрощалка с арктангенс от тангенса это просто х и остальные тож
+                                            ADD (N (1), POW (CL (node), N (2)))); //TODO упрощалка с арктангенс от тангенса x это просто х и остальные тож
                 case OP_ARCCTG: return MUL (N (-1),
                                             DIV (DL (node),
                                                  ADD (N (1), POW (CL (node), N (2)))));
@@ -45,8 +44,10 @@ node_t* diff (const node_t* node, int var_index) {
                 case OP_CH:  return MUL (DL (node), SH (CL (node)));
                 case OP_TH:  return DIV (DL (node), POW (CH (CL (node)), N (2)));
                 case OP_CTH: return MUL (N (-1), DIV (DL (node), POW (SH (CL (node)), N (2))));
+
                 default: return N (0);
             }
+
         default: return N (0);
     }
 }

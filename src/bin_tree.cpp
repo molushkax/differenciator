@@ -310,18 +310,18 @@ const char* unary_tex_name (op_t op) {
     switch (op) {
         case OP_SIN: return "\\sin";
         case OP_COS: return "\\cos";
-        case OP_TAN: return "\\tg";
-        case OP_CTAN: return "\\ctg";
+        case OP_TAN: return "\\tan";
+        case OP_CTAN: return "\\cot";
         case OP_LN: return "\\ln";
         case OP_LG: return "\\lg";
         case OP_ARCSIN: return "\\arcsin";
         case OP_ARCCOS: return "\\arccos";
-        case OP_ARCTG:  return "\\arctg";
-        case OP_ARCCTG: return "\\arcctg";
-        case OP_SH: return "\\sh";
-        case OP_CH: return "\\ch";
-        case OP_TH: return "\\th";
-        case OP_CTH: return "\\cth";
+        case OP_ARCTG:  return "\\arctan";
+        case OP_ARCCTG: return "\\arccot";
+        case OP_SH: return "\\sinh";
+        case OP_CH: return "\\cosh";
+        case OP_TH: return "\\tanh";
+        case OP_CTH: return "\\coth";
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
         case OP_POW: case OP_LOG: return NULL;
         default: return NULL;

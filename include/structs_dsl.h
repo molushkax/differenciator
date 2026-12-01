@@ -26,7 +26,7 @@ enum node_type_t {
 enum op_t { OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW,
             OP_SIN, OP_COS, OP_TAN, OP_CTAN, OP_LN, OP_LOG, OP_LG,
             OP_ARCSIN, OP_ARCCOS, OP_ARCTG, OP_ARCCTG,
-            OP_SH, OP_CH, OP_TH, OP_CTH }; //TODO гиперболические и арк что-То тож в идеале
+            OP_SH, OP_CH, OP_TH, OP_CTH }; //TODO check vivod
 
 struct node_t {
     node_type_t type;
@@ -109,6 +109,12 @@ enum tree_error_t {
 #define LN(x)   make_unary (OP_LN, x)
 #define LG(x)   make_unary (OP_LG, x)
 #define LOG(b, a)  make_op (OP_LOG, b, a)
+#define ARCSIN(x)  make_unary (OP_ARCSIN, x)
+#define ARCCOS(x)  make_unary (OP_ARCCOS, x)
+#define ARCTG(x)   make_unary (OP_ARCTG, x)
+#define ARCCTG(x)  make_unary (OP_ARCCTG, x)
+#define TH(x)      make_unary (OP_TH, x)
+#define CTH(x)     make_unary (OP_CTH, x)
 #define SH(x)   make_unary (OP_SH, x)
 #define CH(x)   make_unary (OP_CH, x)
 

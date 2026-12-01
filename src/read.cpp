@@ -1,8 +1,6 @@
 #include "../include/structs_dsl.h"
 #include "../include/bin_tree.h"
 #include "../include/read.h"
-#include "../include/diff.h"
-#include "../include/optimize.h"
 
 node_t* read_data_from_file (FILE* in, tree_t* tree) {
     assert (in != NULL);
