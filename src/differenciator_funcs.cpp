@@ -56,13 +56,13 @@ node_t* read_data_from_buffer (buffer_t* buf, tree_t* tree) {
         return NULL;
     }
 
-    node->positive = read_data_from_buffer (buf, tree);
-    node->negative = read_data_from_buffer (buf, tree);
+    node->left = read_data_from_buffer (buf, tree);
+    node->right = read_data_from_buffer (buf, tree);
 
     if (skip_spaces_in_buffer (buf) == ')') get_char_from_buffer (buf);
 
-    if (node->positive) (node->positive)->parent = node;
-    if (node->negative) (node->negative)->parent = node;
+    if (node->left) (node->left)->parent = node;
+    if (node->right) (node->right)->parent = node;
 
     return node;
 }
@@ -162,7 +162,7 @@ int skip_spaces_in_buffer (buffer_t* buf) {
 
 size_t tree_size (const node_t* node) {
     if (node == NULL) return 0;
-    return 1 + tree_size (node->positive) + tree_size (node->negative);
+    return 1 + tree_size (node->left) + tree_size (node->right);
 }
 
 double eval_tree (const node_t* node, tree_t* tree) {
@@ -173,9 +173,9 @@ double eval_tree (const node_t* node, tree_t* tree) {
         case NODE_VALUE:    return node->value.number;
         case NODE_VARIABLE: return tree->variables[node->value.var_index].value;
         case NODE_OPERATION: {
-            double a = eval_tree (node->positive, tree);
+            double a = eval_tree (node->left, tree);
             double b = NAN;
-            if (node->negative) b = eval_tree (node->negative, tree);
+            if (node->right) b = eval_tree (node->right, tree);
 
             switch (node->value.op) {
                 case OP_ADD: return a + b;
@@ -219,21 +219,26 @@ int tree_verify (tree_t* tree, const char* function_name, int line) {
 tree_error_t check_children (node_t* node, int* n) {
     if (node == NULL) return TREE_OK;
 
-    int has_pos = (node->positive != NULL);
-    int has_neg = (node->negative != NULL);
+    int has_left = (node->left != NULL);
+    int has_right = (node->right != NULL);
 
-    if (node->type == NODE_OPERATION && op_arity (node->value.op) == 1) {
-        if (!has_pos) return ERROR_CHILDREN;
+    if (node->type == NODE_OPERATION) {
+        if (op_arity (node->value.op) == 1) {
+            if (!has_left) return ERROR_CHILDREN;
+        }
+        else if (op_arity (node->value.op) == 2) {
+            if (!has_left || !has_right) return ERROR_CHILDREN;
+        }
     }
 
     else {
-        if (has_pos != has_neg) return ERROR_CHILDREN;
+        if (has_right || has_left) return ERROR_CHILDREN;
     }
 
-    (*n) += has_pos + has_neg;
+    (*n) += has_right + has_left;
 
-    if (check_children (node->positive, n) != TREE_OK) return ERROR_CHILDREN;
-    if (check_children (node->negative, n) != TREE_OK) return ERROR_CHILDREN;
+    if (check_children (node->left, n) != TREE_OK) return ERROR_CHILDREN;
+    if (check_children (node->right, n) != TREE_OK) return ERROR_CHILDREN;
 
     return TREE_OK;
 }
@@ -311,16 +316,16 @@ void dump_node (const node_t* node, FILE* out, size_t* id, const tree_t* tree) {
 
     fprintf (out, "    n%zu [shape=%s, label=\"{type: %s | val: %s}\", color=\"#3c84a7\", style=filled, fillcolor= %s];\n", my_id, shape, type_str, val_str, color);
 
-    if (node->positive) {
+    if (node->left) {
         size_t pos_child_id = *id;
         fprintf (out, "    n%zu -> n%zu \n", my_id, pos_child_id);
-        dump_node (node->positive, out, id, tree);
+        dump_node (node->left, out, id, tree);
     }
 
-    if (node->negative) {
+    if (node->right) {
         size_t neg_child_id = *id;
         fprintf (out, "    n%zu -> n%zu \n", my_id, neg_child_id);
-        dump_node (node->negative, out, id, tree);
+        dump_node (node->right, out, id, tree);
     }
 }
 
@@ -371,8 +376,8 @@ node_t* make_op (op_t op, node_t* left, node_t* right) {
 
     n->type = NODE_OPERATION;
     n->value.op = op;
-    n->positive = left;
-    n->negative = right;
+    n->left = left;
+    n->right = right;
     if (left)  left->parent  = n;
     if (right) right->parent = n;
 
@@ -388,8 +393,8 @@ node_t* make_unary (op_t op, node_t* arg) {
 
     n->type = NODE_OPERATION;
     n->value.op = op;
-    n->positive = arg;
-    n->negative = NULL;
+    n->left = arg;
+    n->right = NULL;
 
     if (arg) arg->parent = n;
 
@@ -406,10 +411,10 @@ node_t* copy_node (const node_t* node) {
     n->value  = node->value;
     n->parent = NULL;
 
-    n->positive = copy_node (node->positive);
-    n->negative = copy_node (node->negative);
-    if (n->positive) n->positive->parent = n;
-    if (n->negative) n->negative->parent = n;
+    n->left = copy_node (node->left);
+    n->right = copy_node (node->right);
+    if (n->left) n->left->parent = n;
+    if (n->right) n->right->parent = n;
 
     return n;
 }
@@ -417,8 +422,8 @@ node_t* copy_node (const node_t* node) {
 void tree_free (node_t* node) {
     if (node == NULL) return;
 
-    tree_free (node->positive);
-    tree_free (node->negative);
+    tree_free (node->left);
+    tree_free (node->right);
     free (node);
 }
 
@@ -440,23 +445,18 @@ node_t* diff (const node_t* node, int var_index) {
                                               MUL (CL (node), DR (node))),
                                          MUL (CR (node), CR (node)));
                 case OP_POW: {
-                    bool lvar = NP && NP->type == NODE_VARIABLE;
-                    bool lnum = NP && NP->type == NODE_VALUE;
-                    bool rvar = NN && NN->type == NODE_VARIABLE;
-                    bool rnum = NN && NN->type == NODE_VALUE;
+                    bool lvar = NL && NL->type == NODE_VARIABLE;
+                    bool lnum = NL && NL->type == NODE_VALUE;
+                    bool rvar = NR && NR->type == NODE_VARIABLE;
+                    bool rnum = NR && NR->type == NODE_VALUE;
 
-                    if (lvar && rnum) {
-                        double n = NN->value.number;
-                        return MUL (MUL (N (n), POW (CL (node), N (n - 1))), DL (node));
-                    }
-
-                    else if (lnum && rvar) {
-                        return MUL (MUL (CL (node), LN (CL (node))), DR (node));
-                    }
-
-                    else {
-                        return MUL (MUL (CL (node), ADD (LN (CL (node)), N (1))), DL (node));
-                    }
+                    return MUL (
+                                POW (CL (node), CR (node)),
+                                ADD (
+                                    MUL (DR (node), LN (CL (node))),
+                                    MUL (CR (node), DIV (DL (node), CL (node)))
+                                )
+                            );
                 }
                 case OP_SIN:  return MUL (COS (CL (node)), DL (node));
                 case OP_COS:  return MUL (MUL (N (-1), SIN (CL (node))), DL (node));
@@ -464,7 +464,7 @@ node_t* diff (const node_t* node, int var_index) {
                 case OP_CTAN: return DIV (MUL (N (-1), DL (node)), POW (SIN (CL (node)), N (2)));
                 case OP_LN:   return DIV (DL (node), CL (node));
                 case OP_LG:   return DIV (DL (node), MUL (CL (node), N (log (10))));
-                case OP_LOG:  return DIV (DR (node), MUL (CR (node), LN (CL (node))));
+                case OP_LOG:  return diff (DIV (CR (node), CL (node)), var_index);
                 default: return N (0);
             }
         default: return N (0);
@@ -504,23 +504,23 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
     const char* un = unary_tex_name (op);
     if (un != NULL) {
         fprintf (out, "%s\\left(", un);
-        tex_node (node->positive, out, tree, 0, 0);
+        tex_node (node->left, out, tree, 0, 0);
         fprintf (out, "\\right)");
         return;
     }
 
     if (op == OP_LOG) {
-        if (NPT == NODE_VALUE && NPV.number == 10) {
+        if (NLT == NODE_VALUE && NLV.number == 10) {
             fprintf (out, "\\lg\\left(");
         }
 
         else {
             fprintf (out, "\\log_{");
-            tex_node (NP, out, tree, 0, 0);
+            tex_node (NL, out, tree, 0, 0);
             fprintf (out, "}\\left(");
         }
 
-        tex_node (NN, out, tree, 0, 0);
+        tex_node (NR, out, tree, 0, 0);
         fprintf (out, "\\right)");
         return;
     }
@@ -535,14 +535,14 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
 
     if (op == OP_DIV) {
         fprintf (out, "\\frac{");
-        tex_node (node->positive, out, tree, 0, 0);
+        tex_node (node->left, out, tree, 0, 0);
         fprintf (out, "}{");
-        tex_node (node->negative, out, tree, 0 ,0);
+        tex_node (node->right, out, tree, 0 ,0);
         fprintf (out, "}");
     }
 
     else {
-        tex_node (node->positive, out, tree, my_prec, 0);
+        tex_node (node->left, out, tree, my_prec, 0);
 
         const char* sym = "";
         switch (op) {
@@ -555,7 +555,7 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
 
         fprintf (out, "%s", sym);
 
-        tex_node (node->negative, out, tree, my_prec, 1);
+        tex_node (node->right, out, tree, my_prec, 1);
 
         if (op == OP_POW) fprintf (out, "}");
     }
@@ -616,25 +616,25 @@ void optimize_const (node_t* node, int* n) {
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NP) optimize_const (NP, n);
-    if (NN) optimize_const (NN, n);
+    if (NL) optimize_const (NL, n);
+    if (NR) optimize_const (NR, n);
 
-    if (NT == NODE_OPERATION && op_arity (node->value.op) == 2 && NPT == NODE_VALUE && NNT == NODE_VALUE &&
-        NPP == NULL && NPN == NULL && NNP == NULL && NNN == NULL) {
+    if (NT == NODE_OPERATION && op_arity (node->value.op) == 2 && NLT == NODE_VALUE && NRT == NODE_VALUE &&
+        NLL == NULL && NLR == NULL && NRL == NULL && NRR == NULL) {
         switch (NV.op) {
-            case OP_ADD: NV.number = NP->value.number + NN->value.number; break;
-            case OP_SUB: NV.number = NP->value.number - NN->value.number; break;
-            case OP_MUL: NV.number = NP->value.number * NN->value.number; break;
-            case OP_DIV: NV.number = NP->value.number / NN->value.number; break;
-            case OP_POW: NV.number = pow (NP->value.number, NN->value.number); break;
+            case OP_ADD: NV.number = NL->value.number + NR->value.number; break;
+            case OP_SUB: NV.number = NL->value.number - NR->value.number; break;
+            case OP_MUL: NV.number = NL->value.number * NR->value.number; break;
+            case OP_DIV: NV.number = NL->value.number / NR->value.number; break;
+            case OP_POW: NV.number = pow (NL->value.number, NR->value.number); break;
             default: break;
         }
 
         NT = NODE_VALUE;
-        tree_free (NN);
-        tree_free (NP);
-        NP = NULL;
-        NN = NULL;
+        tree_free (NR);
+        tree_free (NL);
+        NL = NULL;
+        NR = NULL;
 
         (*n)++;
         return;
@@ -645,16 +645,16 @@ void optimize_1 (node_t* node, int* n) { // optimize: - (- 1) = 1
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NP) optimize_1 (NP, n);
-    if (NN) optimize_1 (NN, n);
+    if (NL) optimize_1 (NL, n);
+    if (NR) optimize_1 (NR, n);
 
-    if (NT == NODE_OPERATION && NV.op == OP_SUB && NNT == NODE_OPERATION && (NNV.op == OP_MUL || NNV.op == OP_DIV)
-        && ((NNP->type == NODE_VALUE && NNP->value.number < 0 && NNP->negative == NULL && NNP->positive == NULL)
-        ||  (NNN->type == NODE_VALUE && NNN->value.number < 0 && NNN->negative == NULL && NNN->positive == NULL))) {
+    if (NT == NODE_OPERATION && NV.op == OP_SUB && NRT == NODE_OPERATION && (NRV.op == OP_MUL || NRV.op == OP_DIV)
+        && ((NRL->type == NODE_VALUE && NRL->value.number < 0 && NRL->right == NULL && NRL->left == NULL)
+        ||  (NRR->type == NODE_VALUE && NRR->value.number < 0 && NRR->right == NULL && NRR->left == NULL))) {
 
         node->value.op = OP_ADD;
-        if (NNP->type == NODE_VALUE && NNP->value.number < 0) NNP->value.number = -(NNP->value.number);
-        if (NNN->type == NODE_VALUE && NNN->value.number < 0) NNN->value.number = -(NNN->value.number);
+        if (NRL->type == NODE_VALUE && NRL->value.number < 0) NRL->value.number = -(NRL->value.number);
+        if (NRR->type == NODE_VALUE && NRR->value.number < 0) NRR->value.number = -(NRR->value.number);
 
         (*n)++;
         return;
@@ -665,20 +665,20 @@ node_t* optimize_2 (node_t* node, int* n) { // optimize: 1 * x = x
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NP) NP = optimize_2 (NP, n);
-    if (NN) NN = optimize_2 (NN, n);
+    if (NL) NL = optimize_2 (NL, n);
+    if (NR) NR = optimize_2 (NR, n);
 
     if (NT != NODE_OPERATION || NV.op != OP_MUL) return node;
 
-    if (NNT == NODE_VALUE && NNV.number == 1 && NNP == NULL && NNN == NULL) {
-        node_t* new_root = copy_node (NP);
+    if (NRT == NODE_VALUE && NRV.number == 1 && NRL == NULL && NRR == NULL) {
+        node_t* new_root = copy_node (NL);
         tree_free (node);
         (*n)++;
         return new_root;
     }
 
-    if (NPT == NODE_VALUE && NPV.number == 1 && NPP == NULL && NPN == NULL) {
-        node_t* new_root = copy_node (NN);
+    if (NLT == NODE_VALUE && NLV.number == 1 && NLL == NULL && NLR == NULL) {
+        node_t* new_root = copy_node (NR);
         tree_free (node);
         (*n)++;
         return new_root;
@@ -691,20 +691,20 @@ node_t* optimize_3 (node_t* node, int* n) { // optimize: 0 * x = 0
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NP) NP = optimize_3 (NP, n);
-    if (NN) NN = optimize_3 (NN, n);
+    if (NL) NL = optimize_3 (NL, n);
+    if (NR) NR = optimize_3 (NR, n);
 
     if (NT != NODE_OPERATION || NV.op != OP_MUL) return node;
 
-    if (NNT == NODE_VALUE && NNV.number == 0 && NNP == NULL && NNN == NULL) {
-        node_t* new_root = copy_node (NN);
+    if (NRT == NODE_VALUE && NRV.number == 0 && NRL == NULL && NRR == NULL) {
+        node_t* new_root = copy_node (NR);
         tree_free (node);
         (*n)++;
         return new_root;
     }
 
-    if (NPT == NODE_VALUE && NPV.number == 0 && NPP == NULL && NPN == NULL) {
-        node_t* new_root = copy_node (NP);
+    if (NLT == NODE_VALUE && NLV.number == 0 && NLL == NULL && NLR == NULL) {
+        node_t* new_root = copy_node (NL);
         tree_free (node);
         (*n)++;
         return new_root;
@@ -717,21 +717,21 @@ node_t* optimize_4 (node_t* node, int* n) { // optimize: 0 + x = x
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NP) NP = optimize_4 (NP, n);
-    if (NN) NN = optimize_4 (NN, n);
+    if (NL) NL = optimize_4 (NL, n);
+    if (NR) NR = optimize_4 (NR, n);
 
     if (NT == NODE_OPERATION && NV.op == OP_ADD) {
 
-        if (NNT == NODE_VALUE && NNV.number == 0 && NNP == NULL && NNN == NULL) {
-            node_t* new_root = copy_node (NP);
+        if (NRT == NODE_VALUE && NRV.number == 0 && NRL == NULL && NRR == NULL) {
+            node_t* new_root = copy_node (NL);
             new_root->parent = node->parent;
             tree_free (node);
             (*n)++;
             return new_root;
         }
 
-        if (NPT == NODE_VALUE && NPV.number == 0 && NPP == NULL && NPN == NULL) {
-            node_t* new_root = copy_node (NN);
+        if (NLT == NODE_VALUE && NLV.number == 0 && NLL == NULL && NLR == NULL) {
+            node_t* new_root = copy_node (NR);
             new_root->parent = node->parent;
             tree_free (node);
             (*n)++;
@@ -746,13 +746,13 @@ node_t* optimize_5 (node_t* node, int* n) { // optimize: x ^ 1 = x
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NP) NP = optimize_5 (NP, n);
-    if (NN) NN = optimize_5 (NN, n);
+    if (NL) NL = optimize_5 (NL, n);
+    if (NR) NR = optimize_5 (NR, n);
 
     if (NT == NODE_OPERATION && NV.op == OP_POW) {
         // X ^ 1 = X
-        if (NNT == NODE_VALUE && NNV.number == 1 && NNP == NULL && NNN == NULL) {
-            node_t* new_root = copy_node (NP);
+        if (NRT == NODE_VALUE && NRV.number == 1 && NRL == NULL && NRR == NULL) {
+            node_t* new_root = copy_node (NL);
             new_root->parent = node->parent;
             tree_free (node);
             (*n)++;
@@ -770,9 +770,7 @@ node_t* optimize (node_t* diff_root) {
 
     while (n > 0) {
         n = 0;
-        printf ("hello, my stupid programmer 3\n");
         optimize_const (diff_root, &n);
-        printf ("hello, my stupid programmer 4\n");
         optimize_1 (diff_root, &n);
         diff_root = optimize_2 (diff_root, &n);
         diff_root = optimize_3 (diff_root, &n);

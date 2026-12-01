@@ -14,11 +14,6 @@ int main () {
     tree.variables[1].value = 2;
     tree.variables[0].value = 3;
 
-    //double r = eval_tree (tree.root, &tree);
-    //printf ("result = %lg\n", r);
-
-    //dump_tree (&tree, "data/differenciator.dot");
-
     int x_index = -1;
     for (size_t i = 0; i < tree.var_count; i++) {
         if (strcmp (tree.variables[i].name, "x") == 0) {
@@ -27,11 +22,8 @@ int main () {
         }
     }
 
-    printf ("hello, my stupid programmer 1\n");
-
     if (x_index >= 0) {
         node_t* diff_root = diff (tree.root, x_index);
-        printf ("hello, my stupid programmer 2\n");
         diff_root = optimize (diff_root);
 
         tree_t diff_tree = NEW_TREE (diff_root);

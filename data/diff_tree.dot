@@ -3,13 +3,179 @@ digraph Tree {
     graph [overlap=false, splines=true];
     n0 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
     n0 -> n1 
-    n1 [shape=rect, label="{type: VALUE | val: 1}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
-    n0 -> n2 
+    n1 [shape=triangle, label="{type: OP | val: -}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n1 -> n2 
     n2 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
     n2 -> n3 
-    n3 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
-    n2 -> n4 
-    n4 [shape=triangle, label="{type: OP | val: ln}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n3 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n3 -> n4 
+    n4 [shape=triangle, label="{type: OP | val: -}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
     n4 -> n5 
-    n5 [shape=rect, label="{type: VALUE | val: 4}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n5 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n5 -> n6 
+    n6 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n6 -> n7 
+    n7 [shape=triangle, label="{type: OP | val: -}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n7 -> n8 
+    n8 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n8 -> n9 
+    n9 [shape=triangle, label="{type: OP | val: cos}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n9 -> n10 
+    n10 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n8 -> n11 
+    n11 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n11 -> n12 
+    n12 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n11 -> n13 
+    n13 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n7 -> n14 
+    n14 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n14 -> n15 
+    n15 [shape=triangle, label="{type: OP | val: sin}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n15 -> n16 
+    n16 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n14 -> n17 
+    n17 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n17 -> n18 
+    n18 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n18 -> n19 
+    n19 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n18 -> n20 
+    n20 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n17 -> n21 
+    n21 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n21 -> n22 
+    n22 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n21 -> n23 
+    n23 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n23 -> n24 
+    n24 [shape=rect, label="{type: VALUE | val: 1}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n23 -> n25 
+    n25 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n6 -> n26 
+    n26 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n26 -> n27 
+    n27 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n27 -> n28 
+    n28 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n27 -> n29 
+    n29 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n26 -> n30 
+    n30 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n30 -> n31 
+    n31 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n30 -> n32 
+    n32 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n5 -> n33 
+    n33 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n33 -> n34 
+    n34 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n33 -> n35 
+    n35 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n4 -> n36 
+    n36 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n36 -> n37 
+    n37 [shape=triangle, label="{type: OP | val: log}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n37 -> n38 
+    n38 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n38 -> n39 
+    n39 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n38 -> n40 
+    n40 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n37 -> n41 
+    n41 [shape=triangle, label="{type: OP | val: sin}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n41 -> n42 
+    n42 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n36 -> n43 
+    n43 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n43 -> n44 
+    n44 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n44 -> n45 
+    n45 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n44 -> n46 
+    n46 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n43 -> n47 
+    n47 [shape=triangle, label="{type: OP | val: +}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n47 -> n48 
+    n48 [shape=triangle, label="{type: OP | val: ln}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n48 -> n49 
+    n49 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n47 -> n50 
+    n50 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n50 -> n51 
+    n51 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n50 -> n52 
+    n52 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n52 -> n53 
+    n53 [shape=rect, label="{type: VALUE | val: 1}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n52 -> n54 
+    n54 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n3 -> n55 
+    n55 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n55 -> n56 
+    n56 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n56 -> n57 
+    n57 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n56 -> n58 
+    n58 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n55 -> n59 
+    n59 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n59 -> n60 
+    n60 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n59 -> n61 
+    n61 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n2 -> n62 
+    n62 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n62 -> n63 
+    n63 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n62 -> n64 
+    n64 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n1 -> n65 
+    n65 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n65 -> n66 
+    n66 [shape=triangle, label="{type: OP | val: log}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n66 -> n67 
+    n67 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n67 -> n68 
+    n68 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n67 -> n69 
+    n69 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n66 -> n70 
+    n70 [shape=triangle, label="{type: OP | val: log}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n70 -> n71 
+    n71 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n71 -> n72 
+    n72 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n71 -> n73 
+    n73 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n70 -> n74 
+    n74 [shape=triangle, label="{type: OP | val: sin}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n74 -> n75 
+    n75 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n65 -> n76 
+    n76 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n76 -> n77 
+    n77 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n77 -> n78 
+    n78 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n77 -> n79 
+    n79 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n76 -> n80 
+    n80 [shape=triangle, label="{type: OP | val: ln}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n80 -> n81 
+    n81 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n0 -> n82 
+    n82 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n82 -> n83 
+    n83 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n83 -> n84 
+    n84 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n83 -> n85 
+    n85 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n82 -> n86 
+    n86 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n86 -> n87 
+    n87 [shape=rect, label="{type: VALUE | val: 3}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n86 -> n88 
+    n88 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
 }

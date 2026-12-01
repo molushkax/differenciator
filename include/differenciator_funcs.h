@@ -32,8 +32,8 @@ struct node_t {
         op_t   op;
     } value;
     struct node_t* parent;
-    struct node_t* positive;
-    struct node_t* negative;
+    struct node_t* left;
+    struct node_t* right;
 };
 
 struct variable_t {
@@ -47,11 +47,11 @@ struct define_op {
 };
 
 const struct define_op ops[] = { //TODO oops
-    {"+", OP_ADD },
-    {"-", OP_SUB },
-    {"*", OP_MUL },
-    {"/", OP_DIV },
-    {"^", OP_POW },
+    {"+", OP_ADD},
+    {"-", OP_SUB},
+    {"*", OP_MUL},
+    {"/", OP_DIV},
+    {"^", OP_POW},
     {"sin", OP_SIN},
     {"cos", OP_COS},
     {"tg",  OP_TAN},
@@ -116,10 +116,10 @@ node_t* optimize_5    (node_t* node, int* n);
 node_t* optimize      (node_t* node);
 
 //--DSL--
-#define DL(n) diff (n->positive, var_index)
-#define DR(n) diff (n->negative, var_index)
-#define CL(n) copy_node (n->positive)
-#define CR(n) copy_node (n->negative)
+#define DL(n) diff (n->left, var_index)
+#define DR(n) diff (n->right, var_index)
+#define CL(n) copy_node (n->left)
+#define CR(n) copy_node (n->right)
 #define ADD(a, b) make_op (OP_ADD, a, b)
 #define SUB(a, b) make_op (OP_SUB, a, b)
 #define MUL(a, b) make_op (OP_MUL, a, b)
@@ -136,16 +136,16 @@ node_t* optimize      (node_t* node);
 
 #define NT  node->type
 #define NV  node->value
-#define NP  node->positive
-#define NN  node->negative
-#define NPT node->positive->type
-#define NNT node->negative->type
-#define NPP node->positive->positive
-#define NNP node->negative->positive
-#define NPN node->positive->negative
-#define NNN node->negative->negative
-#define NNV node->negative->value
-#define NPV node->positive->value
+#define NL  node->left
+#define NR  node->right
+#define NLT node->left->type
+#define NRT node->right->type
+#define NLL node->left->left
+#define NRL node->right->left
+#define NLR node->left->right
+#define NRR node->right->right
+#define NRV node->right->value
+#define NLV node->left->value
 
 #define NEW_TREE(new_root) {.root = new_root, .size_of_tree = tree_size (new_root)}
 
