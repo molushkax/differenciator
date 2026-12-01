@@ -1,5 +1,5 @@
-#ifndef _DIFFERENCIATOR_FUNCS_H_
-#define _DIFFERENCIATOR_FUNCS_H_
+#ifndef _STRUCTS_DSL_H_
+#define _STRUCTS_DSL_H_
 
 #include <stdio.h>
 #include <assert.h>
@@ -15,6 +15,8 @@
 #define MY_PURPLE "\033[35m"
 #define MY_GREEN  "\033[1;32m"
 
+#define PI 3.1415926535
+
 enum node_type_t {
     NODE_VALUE,
     NODE_VARIABLE,
@@ -22,7 +24,9 @@ enum node_type_t {
 };
 
 enum op_t { OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW,
-            OP_SIN, OP_COS, OP_TAN, OP_CTAN, OP_LN, OP_LOG, OP_LG }; //TODO гиперболические и арк что-То тож в идеале
+            OP_SIN, OP_COS, OP_TAN, OP_CTAN, OP_LN, OP_LOG, OP_LG,
+            OP_ARCSIN, OP_ARCCOS, OP_ARCTG, OP_ARCCTG,
+            OP_SH, OP_CH, OP_TH, OP_CTH }; //TODO гиперболические и арк что-То тож в идеале
 
 struct node_t {
     node_type_t type;
@@ -58,7 +62,15 @@ const struct define_op ops[] = { //TODO oops
     {"ctg", OP_CTAN},
     {"ln",  OP_LN},
     {"log", OP_LOG},
-    {"lg",  OP_LG}
+    {"lg",  OP_LG},
+    {"arcsin", OP_ARCSIN},
+    {"arccos", OP_ARCCOS},
+    {"arctg",  OP_ARCTG},
+    {"arcctg", OP_ARCCTG},
+    {"sh", OP_SH},
+    {"ch", OP_CH},
+    {"th", OP_TH},
+    {"cth", OP_CTH}
 };
 
 struct tree_t {
@@ -79,42 +91,6 @@ enum tree_error_t {
     ERROR_CHILDREN             = 2
 };
 
-node_t* read_data_from_file   (FILE* in, tree_t* tree);
-node_t* read_data_from_buffer (buffer_t* buf, tree_t* tree);
-int parse_token               (const char* text, node_t* node, tree_t* tree);
-void buffer_read_word         (buffer_t* buf, char* text, size_t max_len);
-int get_char_from_buffer      (buffer_t* buf);
-void return_back_in_buffer    (int c, buffer_t* buf);
-int skip_spaces_in_buffer     (buffer_t* buf);
-size_t tree_size              (const node_t* node);
-double eval_tree              (const node_t* node, tree_t* tree);
-int tree_verify               (tree_t* tree, const char* function_name, int line);
-tree_error_t check_children   (node_t* node, int* n);
-void print_tree_error_context (tree_t* tree, const char* func, int line);
-void cool_print               (const char* out_text, int delay);
-void dump_node                (const node_t* node, FILE* out, size_t* id, const tree_t* tree);
-void dump_tree                (const tree_t* tree, const char* filename);
-
-node_t* make_number   (double x);
-node_t* make_variable (int var_index);
-node_t* make_op       (op_t op, node_t* left, node_t* right);
-node_t* make_unary    (op_t op, node_t* arg);
-node_t* copy_node     (const node_t* node);
-void    tree_free     (node_t* node);
-node_t* diff          (const node_t* node, int var_index);
-int op_precedence     (op_t op);
-void tex_node         (const node_t* node, FILE* out, const tree_t* tree, int parent_prec, int is_right);
-void dump_tex         (const tree_t* tree, const char* filename);
-const char* unary_tex_name (op_t op);
-int op_arity          (op_t op); //чтоб понять бинарная или унарная
-void optimize_const   (node_t* node, int* n);
-void optimize_1       (node_t* node, int* n);
-node_t* optimize_2    (node_t* node, int* n);
-node_t* optimize_3    (node_t* node, int* n);
-node_t* optimize_4    (node_t* node, int* n);
-node_t* optimize_5    (node_t* node, int* n);
-node_t* optimize      (node_t* node);
-
 //--DSL--
 #define DL(n) diff (n->left, var_index)
 #define DR(n) diff (n->right, var_index)
@@ -133,6 +109,8 @@ node_t* optimize      (node_t* node);
 #define LN(x)   make_unary (OP_LN, x)
 #define LG(x)   make_unary (OP_LG, x)
 #define LOG(b, a)  make_op (OP_LOG, b, a)
+#define SH(x)   make_unary (OP_SH, x)
+#define CH(x)   make_unary (OP_CH, x)
 
 #define NT  node->type
 #define NV  node->value

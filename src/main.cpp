@@ -1,4 +1,8 @@
-#include "../include/differenciator_funcs.h"
+#include "../include/structs_dsl.h"
+#include "../include/bin_tree.h"
+#include "../include/read.h"
+#include "../include/diff.h"
+#include "../include/optimize.h"
 
 int main () {
     tree_t tree = {};
@@ -24,9 +28,11 @@ int main () {
 
     if (x_index >= 0) {
         node_t* diff_root = diff (tree.root, x_index);
-        diff_root = optimize (diff_root);
+        node_t* diff_root_2 = diff (tree.root, x_index);
+        diff_root_2 = optimize (diff_root_2);
 
         tree_t diff_tree = NEW_TREE (diff_root);
+        tree_t diff_tree_2 = NEW_TREE (diff_root_2);
 
         memcpy (diff_tree.variables, tree.variables, sizeof (tree.variables));
         dump_tree (&diff_tree, "data/diff_tree.dot");
@@ -35,6 +41,8 @@ int main () {
 
         dump_tree (&diff_tree, "data/diff_tree.dot");
         dump_tex (&diff_tree, "data/diff_tree.tex");
+        memcpy (diff_tree_2.variables, tree.variables, sizeof (tree.variables));
+        dump_tex (&diff_tree_2, "data/diff_tree_2.tex");
 
         printf ("diff root value = %lg\n", eval_tree (diff_tree.root, &tree));
 
