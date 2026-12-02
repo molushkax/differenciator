@@ -159,7 +159,7 @@ void dump_node (const node_t* node, FILE* out, size_t* id, const tree_t* tree) {
         case NODE_OPERATION: {
             type_str = "OP";
             const char* names[] = {"+", "-", "*", "/", "^", "sin", "cos", "tg", "ctg", "ln", "log", "lg",
-                                   "arcsin", "arccos", "arctg", "arcctg", "sh", "ch", "th", "cth"};
+                                   "arcsin", "arccos", "arctg", "arcctg", "sh", "ch", "th", "cth", "!"};
             snprintf (val_str, sizeof (val_str), "%s", names[node->value.op]);
             shape = "triangle";
             color = "\"#81b5ed\"";
@@ -220,6 +220,8 @@ int op_precedence (op_t op) {
         case OP_LN: case OP_ARCSIN: case OP_ARCCOS:
         case OP_ARCTG: case OP_ARCCTG: case OP_SH:
         case OP_CH: case OP_TH: case OP_CTH: return 4;
+
+        case OP_FACT: return 5;
 
         default: return 0;
     }
@@ -284,6 +286,12 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
         fprintf (out, "}");
     }
 
+    if (op == OP_FACT) {
+        tex_node (node->left, out, tree, 5, 0);
+        fprintf (out, "!");
+        return;
+    }
+
     else {
         tex_node (node->left, out, tree, my_prec, 0);
 
@@ -323,7 +331,7 @@ const char* unary_tex_name (op_t op) {
         case OP_TH: return "\\tanh";
         case OP_CTH: return "\\coth";
         case OP_ADD: case OP_SUB: case OP_MUL: case OP_DIV:
-        case OP_POW: case OP_LOG: return NULL;
+        case OP_POW: case OP_LOG: case OP_FACT: return NULL;
         default: return NULL;
     }
 }
@@ -361,7 +369,7 @@ int op_arity (op_t op) {
 
         case OP_SIN: case OP_COS: case OP_TAN: case OP_CTAN:  case OP_LN:  case OP_LG:
         case OP_ARCSIN: case OP_ARCCOS: case OP_ARCTG: case OP_ARCCTG: case OP_SH:
-        case OP_CH: case OP_TH: case OP_CTH: return 1;
+        case OP_CH: case OP_TH: case OP_CTH: OP_FACT: return 1;
 
         default: return 0;
     }

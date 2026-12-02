@@ -3,6 +3,7 @@
 #include "../include/read.h"
 #include "../include/diff.h"
 #include "../include/optimize.h"
+#include "../include/macloren.h"
 
 int main () {
     tree_t tree = {};
@@ -46,7 +47,10 @@ int main () {
 
         printf ("diff root value = %lg\n", eval_tree (diff_tree.root, &tree));
 
+        dump_macloren_tex (tree.root, &tree, x_index, 5, "data/macloren.tex");
+
         tree_free (diff_tree.root);
+        tree_free (diff_tree_2.root);
     }
 
     tree_free (tree.root);

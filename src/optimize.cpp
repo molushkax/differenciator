@@ -3,12 +3,12 @@
 #include "../include/diff.h"
 #include "../include/optimize.h"
 
-void optimize_const (node_t* node, int* n) {
+node_t* optimize_const (node_t* node, int* n) {
     assert (node != NULL);
     assert (n != NULL);
 
-    if (NL) optimize_const (NL, n);
-    if (NR) optimize_const (NR, n);
+    if (NL) NL = optimize_const (NL, n);
+    if (NR) NR = optimize_const (NR, n);
 
     if (NT == NODE_OPERATION && op_arity (node->value.op) == 2 && NLT == NODE_VALUE && NRT == NODE_VALUE &&
         NLL == NULL && NLR == NULL && NRL == NULL && NRR == NULL) {
@@ -28,8 +28,45 @@ void optimize_const (node_t* node, int* n) {
         NR = NULL;
 
         (*n)++;
-        return;
+        return node;
     }
+
+    if (NT == NODE_OPERATION && op_arity (node->value.op) == 1 &&
+        NLT == NODE_VALUE && NLL == NULL && NLR == NULL) {
+        double x = NL->value.number;
+        double r = 0;
+        int ok = 1;
+
+        switch (NV.op) {
+            case OP_SIN: r = sin (x); break;
+            case OP_COS: r = cos (x); break;
+            case OP_TAN: r = tan (x); break;
+            case OP_CTAN: r = 1 / tan (x); break;
+            case OP_LN: r = log (x); break;
+            case OP_LG: r = log10 (x); break;
+            case OP_ARCSIN: r = asin (x); break;
+            case OP_ARCCOS: r = acos (x); break;
+            case OP_ARCTG: r = atan (x); break;
+            case OP_ARCCTG: r = PI / 2 - atan (x); break;
+            case OP_SH: r = sinh (x); break;
+            case OP_CH: r = cosh (x); break;
+            case OP_TH: r = tanh (x); break;
+            case OP_CTH: r = cosh (x) / sinh (x); break;
+            default: ok = 0; break;
+        }
+
+        if (ok) {
+            NT = NODE_VALUE;
+            NV.number = r;
+            tree_free (NL);
+            NL = NULL;
+
+            (*n)++;
+            return node;
+        }
+    }
+
+    return node;
 }
 
 void optimize_1 (node_t* node, int* n) { // optimize: - (- 1) = 1
@@ -161,7 +198,7 @@ node_t* optimize (node_t* diff_root) {
 
     while (n > 0) {
         n = 0;
-        optimize_const (diff_root, &n);
+        diff_root = optimize_const (diff_root, &n);
         optimize_1 (diff_root, &n);
         diff_root = optimize_2 (diff_root, &n);
         diff_root = optimize_3 (diff_root, &n);

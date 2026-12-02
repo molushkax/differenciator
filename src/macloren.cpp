@@ -13,7 +13,7 @@ node_t* substitute_variable (const node_t* node, int var_index, double value) {
         case NODE_OPERATION: {
             node_t* l = substitute_variable (node->left, var_index, value);
 
-            if (op_arity (node->value.op) == 1) return make_unary (node->value.op, 1);
+            if (op_arity (node->value.op) == 1) return make_unary (node->value.op, l);
 
             node_t* r = substitute_variable (node->right, var_index, value);
 
@@ -60,3 +60,54 @@ node_t* build_macloren (const node_t* f, int var_index, int terms) {
     return optimize (sum);
 }
 
+void dump_macloren_tex (const node_t* f, const tree_t* tree, int var_index, int terms, const char* filename) {
+    assert (f != NULL);
+    assert (tree != NULL);
+    assert (filename != NULL);
+    if (terms <= 0) return;
+
+    FILE* out = fopen (filename, "w");
+    if (out == NULL) return;
+
+    const char* var = tree->variables[var_index].name;
+
+    fprintf (out, "\\documentclass{article}\n");
+    fprintf (out, "usepackage{amsmath}\n");
+    fprintf (out, "\\begin{document}\n\\[\n");
+    fprintf (out, "f(%s) \\approx ", var);
+
+    node_t* cur = copy_node (f);
+    int first = 1;
+
+    for (int k = 0; k < terms; k++) {
+        node_t* val = optimize (substitute_variable (cur, var_index, 0));
+
+        if (!first) fprintf (out, " + ");
+        first = 0;
+
+        if (k == 0) {
+            tex_node (val, out, tree, 0, 0);
+        }
+
+        else {
+            fprintf (out, "\\frac{");
+            tex_node (val, out, tree, 0, 0);
+            fprintf (out, "}{%d!}", k);
+            if (k == 1) fprintf (out, "%s", var);
+            else        fprintf (out, "%s^{%d}", var, k);
+        }
+
+        tree_free (val);
+
+        if (k + 1 < terms) {
+            node_t* next = diff (cur, var_index);
+            tree_free (cur);
+            cur = optimize (next);
+        }
+    }
+
+    tree_free (cur);
+
+    fprintf (out, "\n\\]\n\\end{document}\n");
+    fclose (out);
+}

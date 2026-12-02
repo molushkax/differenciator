@@ -1,21 +1,7 @@
 digraph Tree {
     node [shape=box, fontsize=12];
     graph [overlap=false, splines=true];
-    n0 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n0 [shape=triangle, label="{type: OP | val: sin}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
     n0 -> n1 
-    n1 [shape=triangle, label="{type: OP | val: sh}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
-    n1 -> n2 
-    n2 [shape=triangle, label="{type: OP | val: arctg}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
-    n2 -> n3 
-    n3 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
-    n0 -> n4 
-    n4 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
-    n4 -> n5 
-    n5 [shape=triangle, label="{type: OP | val: +}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
-    n5 -> n6 
-    n6 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
-    n5 -> n7 
-    n7 [shape=rect, label="{type: VALUE | val: 15}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
-    n4 -> n8 
-    n8 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n1 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
 }

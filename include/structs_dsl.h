@@ -26,7 +26,7 @@ enum node_type_t {
 enum op_t { OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW,
             OP_SIN, OP_COS, OP_TAN, OP_CTAN, OP_LN, OP_LOG, OP_LG,
             OP_ARCSIN, OP_ARCCOS, OP_ARCTG, OP_ARCCTG,
-            OP_SH, OP_CH, OP_TH, OP_CTH }; //TODO check vivod
+            OP_SH, OP_CH, OP_TH, OP_CTH, OP_FACT }; //TODO check vivod //TODO factorial
 
 struct node_t {
     node_type_t type;
@@ -117,6 +117,7 @@ enum tree_error_t {
 #define CTH(x)     make_unary (OP_CTH, x)
 #define SH(x)   make_unary (OP_SH, x)
 #define CH(x)   make_unary (OP_CH, x)
+#define FACT(x) make_unary (OP_FACT, x)
 
 #define NT  node->type
 #define NV  node->value
