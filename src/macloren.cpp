@@ -34,20 +34,26 @@ node_t* build_macloren (const node_t* f, int var_index, int terms) {
     for (int k = 0; k < terms; k++) {
         node_t* val = optimize (substitute_variable (cur, var_index, 0));
 
-        node_t* term = NULL;
-        if (k == 0) {
-            term = val;
+        int if_zero = (val->type == NODE_VALUE && val->value.number == 0);
+
+        if (!if_zero) {
+            node_t* term = NULL;
+            if (k == 0) {
+                term = val;
+            }
+
+            else {
+                node_t* frac = DIV (val, FACT (N ((double)k)));
+                node_t* x = make_variable (var_index);
+                node_t* pw = (k == 1) ? x : POW (x, N ((double)k));
+
+                term = MUL (frac, pw);
+            }
+            sum = ADD (sum, term);
         }
 
-        else {
-            node_t* frac = DIV (val, FACT (N ((double)k)));
-            node_t* x = make_variable (var_index);
-            node_t* pw = (k == 1) ? x : POW (x, N ((double)k));
+        else tree_free (val);
 
-            term = MUL (frac, pw);
-        }
-
-        sum = ADD (sum, term);
 
         if (k + 1 < terms) {
             node_t* next = diff (cur, var_index);
@@ -78,23 +84,29 @@ void dump_macloren_tex (const node_t* f, const tree_t* tree, int var_index, int 
 
     node_t* cur = copy_node (f);
     int first = 1;
+    int printed = 0;
 
     for (int k = 0; k < terms; k++) {
         node_t* val = optimize (substitute_variable (cur, var_index, 0));
 
-        if (!first) fprintf (out, " + ");
-        first = 0;
+        int if_zero = (val->type == NODE_VALUE && val->value.number == 0);
 
-        if (k == 0) {
-            tex_node (val, out, tree, 0, 0);
-        }
+        if (!if_zero) {
+            if (!first) fprintf (out, " + ");
+            first = 0;
+            printed++;
 
-        else {
-            fprintf (out, "\\frac{");
-            tex_node (val, out, tree, 0, 0);
-            fprintf (out, "}{%d!}", k);
-            if (k == 1) fprintf (out, "%s", var);
-            else        fprintf (out, "%s^{%d}", var, k);
+            if (k == 0) {
+                tex_node (val, out, tree, 0, 0);
+            }
+
+            else {
+                fprintf (out, "\\frac{");
+                tex_node (val, out, tree, 0, 0);
+                fprintf (out, "}{%d!}", k);
+                if (k == 1) fprintf (out, "%s", var);
+                else        fprintf (out, "%s^{%d}", var, k);
+            }
         }
 
         tree_free (val);
@@ -105,6 +117,8 @@ void dump_macloren_tex (const node_t* f, const tree_t* tree, int var_index, int 
             cur = optimize (next);
         }
     }
+
+    if (printed == 0) fprintf (out, "0");
 
     tree_free (cur);
 
